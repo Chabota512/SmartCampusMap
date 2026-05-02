@@ -20,8 +20,8 @@ export default function RoomsPage() {
   const [navigationDestination, setNavigationDestination] = useState<{ name: string; type: string } | null>(null);
 
   const { data: rooms = [], isLoading } = useQuery<Room[]>({ queryKey: ["/api/rooms"] });
-  const { data: favoriteRooms = [] } = useQuery<FavoriteRoom[]>({ queryKey: ["/api/favorites/rooms"], retry: false });
-  const favoriteRoomIds = useMemo(() => new Set(favoriteRooms.map((r) => r.roomId)), [favoriteRooms]);
+  const { data: favoriteRooms } = useQuery<FavoriteRoom[]>({ queryKey: ["/api/favorites/rooms"], retry: false });
+  const favoriteRoomIds = useMemo(() => new Set((favoriteRooms ?? []).map((r) => r.roomId)), [favoriteRooms]);
 
   const recordVisit = async (roomId: string) => {
     try { await apiRequest("POST", "/api/history", { itemType: "room", itemId: roomId }); } catch { /* silent */ }

@@ -149,69 +149,38 @@ export default function DashboardPage({
     <div className="flex flex-col h-full overflow-y-auto pb-24 bg-background">
       {/* Hero header */}
       <div
-        className="relative overflow-hidden px-5 pt-10 pb-6"
+        className="relative overflow-hidden px-4 pt-4 pb-4"
         style={{
           background:
             "linear-gradient(145deg, hsl(158 64% 28%) 0%, hsl(158 64% 18%) 100%)",
         }}
       >
-        {/* Decorative bubbles */}
+        {/* Decorative bubble */}
         <div
           className="absolute rounded-full pointer-events-none"
           style={{
-            width: 220,
-            height: 220,
-            top: -60,
-            right: -60,
+            width: 180,
+            height: 180,
+            top: -50,
+            right: -50,
             background: "rgba(255,255,255,0.05)",
           }}
         />
-        <div
-          className="absolute rounded-full pointer-events-none"
-          style={{
-            width: 120,
-            height: 120,
-            bottom: -30,
-            left: -20,
-            background: "rgba(255,255,255,0.04)",
-          }}
-        />
 
-        {/* Greeting row */}
-        <div className="relative z-10 flex items-start justify-between mb-5">
+        {/* Greeting + map button */}
+        <div className="relative z-10 flex items-center justify-between mb-3">
           <div>
-            <p className="text-white/60 text-xs mb-0.5">{greeting} 👋</p>
-            <h1 className="text-xl font-extrabold text-white leading-tight">
+            <p className="text-white/60 text-[11px]">{greeting} 👋</p>
+            <h1 className="text-lg font-extrabold text-white leading-tight">
               {firstName ? `Hey, ${firstName}!` : "Welcome to CBU"}
             </h1>
-            <p className="text-white/50 text-xs mt-0.5">Copperbelt University</p>
           </div>
           <button
             onClick={onNavigateToMap}
-            className="h-10 w-10 rounded-2xl flex items-center justify-center"
+            className="h-9 w-9 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{ background: "rgba(255,255,255,0.13)" }}
           >
-            <Compass className="h-5 w-5 text-white" />
-          </button>
-        </div>
-
-        {/* Quick-action row */}
-        <div className="relative z-10 flex gap-2 mb-5">
-          <button
-            onClick={onNavigateToMap}
-            className="flex-1 flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold text-white"
-            style={{ background: "rgba(255,255,255,0.12)" }}
-          >
-            <Navigation2 className="h-4 w-4 opacity-80" />
-            Open map
-          </button>
-          <button
-            onClick={onNavigateToEvents}
-            className="flex-1 flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold text-white"
-            style={{ background: "rgba(255,255,255,0.12)" }}
-          >
-            <Zap className="h-4 w-4 opacity-80" />
-            Today's events
+            <Compass className="h-4.5 w-4.5 text-white" style={{ width: 18, height: 18 }} />
           </button>
         </div>
 
@@ -219,9 +188,9 @@ export default function DashboardPage({
         <div className="relative z-10 flex gap-2">
           {statsLoading ? (
             <>
-              <div className="flex-1 h-20 rounded-2xl bg-white/10 animate-pulse" />
-              <div className="flex-1 h-20 rounded-2xl bg-white/10 animate-pulse" />
-              <div className="flex-1 h-20 rounded-2xl bg-white/10 animate-pulse" />
+              <div className="flex-1 h-16 rounded-xl bg-white/10 animate-pulse" />
+              <div className="flex-1 h-16 rounded-xl bg-white/10 animate-pulse" />
+              <div className="flex-1 h-16 rounded-xl bg-white/10 animate-pulse" />
             </>
           ) : (
             <>

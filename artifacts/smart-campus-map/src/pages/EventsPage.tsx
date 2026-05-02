@@ -16,8 +16,8 @@ export default function EventsPage() {
   const [navigationDestination, setNavigationDestination] = useState<{ name: string; type: string } | null>(null);
 
   const { data: events = [], isLoading } = useQuery<Event[]>({ queryKey: ["/api/events"] });
-  const { data: favoriteEvents = [] } = useQuery<FavoriteEvent[]>({ queryKey: ["/api/favorites/events"], retry: false });
-  const favoriteEventIds = useMemo(() => new Set(favoriteEvents.map((e) => e.eventId)), [favoriteEvents]);
+  const { data: favoriteEvents } = useQuery<FavoriteEvent[]>({ queryKey: ["/api/favorites/events"], retry: false });
+  const favoriteEventIds = useMemo(() => new Set((favoriteEvents ?? []).map((e) => e.eventId)), [favoriteEvents]);
 
   const categories = useMemo(() => Array.from(new Set(events.map((e) => e.category))), [events]);
   const liveEvents = events.filter((e) => e.status === "live");

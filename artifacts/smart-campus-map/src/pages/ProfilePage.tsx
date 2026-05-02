@@ -32,20 +32,24 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
   const eventsRef = useRef<HTMLDivElement>(null);
 
   const { data: user } = useQuery<UserType | null>({ queryKey: ["/api/auth/user"] });
-  const { data: favoriteRooms = [], isLoading: loadingRooms } = useQuery<FavoriteRoom[]>({ queryKey: ["/api/favorites/rooms"], retry: false });
-  const { data: favoriteBusinesses = [], isLoading: loadingBusinesses } = useQuery<FavoriteBusiness[]>({ queryKey: ["/api/favorites/businesses"], retry: false });
-  const { data: favoriteEvents = [], isLoading: loadingEvents } = useQuery<FavoriteEvent[]>({ queryKey: ["/api/favorites/events"], retry: false });
+  const { data: favoriteRooms, isLoading: loadingRooms } = useQuery<FavoriteRoom[]>({ queryKey: ["/api/favorites/rooms"], retry: false });
+  const { data: favoriteBusinesses, isLoading: loadingBusinesses } = useQuery<FavoriteBusiness[]>({ queryKey: ["/api/favorites/businesses"], retry: false });
+  const { data: favoriteEvents, isLoading: loadingEvents } = useQuery<FavoriteEvent[]>({ queryKey: ["/api/favorites/events"], retry: false });
   const { data: rooms = [] } = useQuery<Room[]>({ queryKey: ["/api/rooms"] });
   const { data: businesses = [] } = useQuery<Business[]>({ queryKey: ["/api/businesses"] });
   const { data: events = [] } = useQuery<Event[]>({ queryKey: ["/api/events"] });
 
-  const favoriteRoomDetails = useMemo(() => favoriteRooms.map((f) => rooms.find((r) => r.id === f.roomId)).filter(Boolean) as Room[], [favoriteRooms, rooms]);
-  const favoriteBusinessDetails = useMemo(() => favoriteBusinesses.map((f) => businesses.find((b) => b.id === f.businessId)).filter(Boolean) as Business[], [favoriteBusinesses, businesses]);
-  const favoriteEventDetails = useMemo(() => favoriteEvents.map((f) => events.find((e) => e.id === f.eventId)).filter(Boolean) as Event[], [favoriteEvents, events]);
+  const safeRooms = favoriteRooms ?? [];
+  const safeBusinesses = favoriteBusinesses ?? [];
+  const safeEvents = favoriteEvents ?? [];
 
-  const favoriteRoomIds = useMemo(() => new Set(favoriteRooms.map((r) => r.roomId)), [favoriteRooms]);
-  const favoriteBusinessIds = useMemo(() => new Set(favoriteBusinesses.map((b) => b.businessId)), [favoriteBusinesses]);
-  const favoriteEventIds = useMemo(() => new Set(favoriteEvents.map((e) => e.eventId)), [favoriteEvents]);
+  const favoriteRoomDetails = useMemo(() => safeRooms.map((f) => rooms.find((r) => r.id === f.roomId)).filter(Boolean) as Room[], [safeRooms, rooms]);
+  const favoriteBusinessDetails = useMemo(() => safeBusinesses.map((f) => businesses.find((b) => b.id === f.businessId)).filter(Boolean) as Business[], [safeBusinesses, businesses]);
+  const favoriteEventDetails = useMemo(() => safeEvents.map((f) => events.find((e) => e.id === f.eventId)).filter(Boolean) as Event[], [safeEvents, events]);
+
+  const favoriteRoomIds = useMemo(() => new Set(safeRooms.map((r) => r.roomId)), [safeRooms]);
+  const favoriteBusinessIds = useMemo(() => new Set(safeBusinesses.map((b) => b.businessId)), [safeBusinesses]);
+  const favoriteEventIds = useMemo(() => new Set(safeEvents.map((e) => e.eventId)), [safeEvents]);
 
   const logoutMutation = useMutation({
     mutationFn: () => apiRequest("POST", "/api/auth/logout"),
@@ -86,15 +90,15 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
         <Card className="p-3 border-none shadow-sm">
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors" onClick={() => roomsRef.current?.scrollIntoView({ behavior: "smooth" })} data-testid="stat-favorite-rooms">
-              <div className="text-lg font-bold text-primary" data-testid="text-favorite-rooms-count">{favoriteRooms.length}</div>
+              <div className="text-lg font-bold text-primary" data-testid="text-favorite-rooms-count">{safeRooms.length}</div>
               <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Rooms</div>
             </div>
             <div className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors" onClick={() => businessesRef.current?.scrollIntoView({ behavior: "smooth" })} data-testid="stat-favorite-businesses">
-              <div className="text-lg font-bold text-primary" data-testid="text-favorite-businesses-count">{favoriteBusinesses.length}</div>
+              <div className="text-lg font-bold text-primary" data-testid="text-favorite-businesses-count">{safeBusinesses.length}</div>
               <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Shops</div>
             </div>
             <div className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors" onClick={() => eventsRef.current?.scrollIntoView({ behavior: "smooth" })} data-testid="stat-favorite-events">
-              <div className="text-lg font-bold text-primary" data-testid="text-favorite-events-count">{favoriteEvents.length}</div>
+              <div className="text-lg font-bold text-primary" data-testid="text-favorite-events-count">{safeEvents.length}</div>
               <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Events</div>
             </div>
           </div>
@@ -135,7 +139,7 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
           <div ref={roomsRef} className="scroll-mt-4">
             <div className="flex items-center justify-between mb-2 px-1">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5"><DoorOpen className="h-3.5 w-3.5 text-primary" />Favorite Rooms</h3>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{favoriteRooms.length}</span>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeRooms.length}</span>
             </div>
             {loadingRooms ? <RoomCardSkeleton /> : favoriteRoomDetails.length > 0 ? (
               <div className="space-y-2" data-testid="list-favorite-rooms">
@@ -151,7 +155,7 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
           <div ref={businessesRef} className="scroll-mt-4">
             <div className="flex items-center justify-between mb-2 px-1">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5"><Store className="h-3.5 w-3.5 text-primary" />Favorite Shops</h3>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{favoriteBusinesses.length}</span>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeBusinesses.length}</span>
             </div>
             {loadingBusinesses ? <BusinessCardSkeleton /> : favoriteBusinessDetails.length > 0 ? (
               <div className="space-y-2" data-testid="list-favorite-businesses">
@@ -167,7 +171,7 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
           <div ref={eventsRef} className="scroll-mt-4">
             <div className="flex items-center justify-between mb-2 px-1">
               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 text-primary" />Favorite Events</h3>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{favoriteEvents.length}</span>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeEvents.length}</span>
             </div>
             {loadingEvents ? <EventCardSkeleton /> : favoriteEventDetails.length > 0 ? (
               <div className="space-y-2" data-testid="list-favorite-events">
