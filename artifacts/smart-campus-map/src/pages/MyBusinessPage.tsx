@@ -45,11 +45,6 @@ export default function MyBusinessPage({ onBack, onNavigateToProfile, onNavigate
 
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20">
-      <header className="p-4 border-b bg-background flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} data-testid="button-back"><ArrowLeft className="h-5 w-5" /></Button>
-        <h1 className="text-lg font-bold">My Business</h1>
-      </header>
-
       <div className="p-4">
         {isLoading ? (
           <div className="space-y-3 animate-pulse">

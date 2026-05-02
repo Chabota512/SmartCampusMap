@@ -81,10 +81,6 @@ export default function SettingsPage({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20">
-      <div className="p-4 border-b bg-background flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={onBack} data-testid="button-back"><ArrowLeft className="h-5 w-5" /></Button>
-        <h1 className="text-2xl font-serif font-bold">Settings</h1>
-      </div>
       <div className="flex-1 p-4 space-y-6">
         <section>
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Profile Information</h2>

@@ -13,10 +13,6 @@ export default function HistoryPage({ onBack }: { onBack?: () => void }) {
 
   return (
     <div className="flex flex-col h-full bg-muted/30 overflow-hidden">
-      <header className="p-4 border-b bg-background sticky top-0 z-50 flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => onBack?.()} data-testid="button-back"><ArrowLeft className="h-5 w-5" /></Button>
-        <h1 className="text-lg font-bold">Activity History</h1>
-      </header>
       <Tabs defaultValue="rooms" className="flex-1 flex overflow-hidden">
         <div className="w-16 sm:w-40 border-r bg-background flex flex-col">
           <TabsList className="flex flex-col h-auto bg-transparent p-2 gap-2">

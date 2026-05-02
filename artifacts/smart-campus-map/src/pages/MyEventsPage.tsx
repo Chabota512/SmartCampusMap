@@ -35,13 +35,12 @@ export default function MyEventsPage({ onBack }: MyEventsPageProps) {
 
   return (
     <div className="flex flex-col h-full overflow-y-auto pb-20">
-      <header className="p-4 border-b bg-background flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} data-testid="button-back"><ArrowLeft className="h-5 w-5" /></Button>
-        <h1 className="text-lg font-bold">My Events</h1>
-        <Button size="sm" className="ml-auto gap-1" onClick={() => setAddDialog(true)} data-testid="button-create-event"><Plus className="h-3.5 w-3.5" />Create Event</Button>
-      </header>
-
       <div className="p-4 space-y-3">
+        <div className="flex justify-end mb-1">
+          <button onClick={() => setAddDialog(true)} className="flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-semibold" data-testid="button-create-event">
+            <Plus className="h-3.5 w-3.5" />Create Event
+          </button>
+        </div>
         {isLoading ? (
           [...Array(3)].map((_, i) => <div key={i} className="h-20 bg-muted rounded-xl animate-pulse" />)
         ) : events.length > 0 ? (

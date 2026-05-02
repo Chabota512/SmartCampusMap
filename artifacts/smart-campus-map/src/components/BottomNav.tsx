@@ -21,14 +21,14 @@ export function BottomNav({ currentPage, onNavigate, onOpenAuth, isAuthenticated
 
   const roleItems: { id: string; label: string; icon: typeof Home }[] = [];
   if (userRole === "admin") roleItems.push({ id: "admin", label: "Admin", icon: Settings });
-  if (userRole === "business_owner") roleItems.push({ id: "myBusiness", label: "My Biz", icon: Briefcase });
-  if (userRole === "event_organizer") roleItems.push({ id: "myEvents", label: "Events", icon: CalendarClock });
+  if (userRole === "business_owner") roleItems.push({ id: "my-business", label: "My Biz", icon: Briefcase });
+  if (userRole === "event_organizer") roleItems.push({ id: "my-events", label: "Events", icon: CalendarClock });
   if (isAuthenticated) roleItems.push({ id: "profile", label: "Profile", icon: User });
 
   const navItems = [...baseNavItems, ...roleItems];
 
   return (
-    <nav className="bg-card/95 backdrop-blur-md border-t border-border z-50 flex-shrink-0 pb-safe">
+    <nav className="bg-card/95 backdrop-blur-md border-t border-border z-50 flex-shrink-0">
       <div className="flex items-stretch h-[58px] px-1">
         {navItems.map(({ id, icon: Icon, label }) => {
           const isActive = currentPage === id;

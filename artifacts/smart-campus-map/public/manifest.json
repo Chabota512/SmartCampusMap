@@ -1,0 +1,19 @@
+{
+  "name": "CBU Navigator",
+  "short_name": "CBU Nav",
+  "description": "Smart campus navigation for Copperbelt University students",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#2f855a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "navigation", "utilities"]
+}

@@ -26,23 +26,14 @@ export default function NotificationsPage({ onBack, onNavigate }: { onBack: () =
 
   return (
     <div className="flex flex-col h-full bg-background pb-20 overflow-hidden">
-      <div className="flex flex-col border-b bg-background/95 backdrop-blur-sm sticky top-0 z-20">
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={onBack} className="h-8 w-8" data-testid="button-back"><ArrowLeft className="h-4 w-4" /></Button>
-            <h1 className="text-lg font-bold">Notifications</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="h-8 text-[11px] font-medium px-3" onClick={() => setReadNotifications(new Set(notifications.map((n) => n.id)))}><Check className="h-3 w-3 mr-1.5" />Mark all as read</Button>
-            <Button variant="outline" size="sm" className="h-8 text-[11px] text-destructive border-destructive/20 hover:bg-destructive/5 px-3 font-medium" data-testid="button-clear-all-header"><Trash2 className="h-3 w-3 mr-1.5" />Clear all</Button>
-          </div>
+      <div className="flex items-center justify-between px-4 py-2.5 border-b">
+        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+          {(["all", "info", "warning", "success"] as const).map((type) => (
+            <button key={type} onClick={() => setFilter(type)} className={`h-7 px-3 text-xs font-semibold capitalize rounded-full flex-shrink-0 transition-colors ${filter === type ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`} data-testid={`button-filter-${type}`}>{type}</button>
+          ))}
         </div>
-        <div className="px-4 pb-3">
-          <div className="flex gap-1.5 overflow-x-auto">
-            {(["all", "info", "warning", "success"] as const).map((type) => (
-              <Button key={type} variant={filter === type ? "default" : "secondary"} size="sm" onClick={() => setFilter(type)} className={`h-5 px-2 text-[9px] capitalize rounded-full ${filter === type ? "shadow-sm" : "bg-background/50"}`} data-testid={`button-filter-${type}`}>{type}</Button>
-            ))}
-          </div>
+        <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
+          <button className="h-7 px-2.5 text-[11px] font-medium rounded-xl bg-muted text-muted-foreground flex items-center gap-1" onClick={() => setReadNotifications(new Set(notifications.map((n) => n.id)))}><Check className="h-3 w-3" />All read</button>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto">

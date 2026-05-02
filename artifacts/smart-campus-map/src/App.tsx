@@ -6,7 +6,7 @@ import { queryClient } from "@/lib/queryClient";
 import { AuthProvider, useAuthModal } from "@/contexts/AuthContext";
 import { AuthModal } from "@/components/AuthModal";
 import { BottomNav } from "@/components/BottomNav";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppBar } from "@/components/AppBar";
 import { useAuth } from "@/hooks/useAuth";
 import LandingPage from "@/pages/LandingPage";
 import DashboardPage from "@/pages/DashboardPage";
@@ -39,6 +39,30 @@ type Page =
   | "notifications"
   | "history";
 
+interface PageConfig {
+  title: string;
+  subtitle?: string;
+  back?: Page;
+  isMain?: boolean;
+}
+
+const PAGE_CONFIG: Record<Page, PageConfig> = {
+  landing:          { title: "" },
+  dashboard:        { title: "CBU Navigator", subtitle: "Copperbelt University", isMain: true },
+  map:              { title: "Campus Map", isMain: true },
+  rooms:            { title: "Study Rooms", isMain: true },
+  businesses:       { title: "Campus Shops", isMain: true },
+  events:           { title: "Events", isMain: true },
+  profile:          { title: "My Profile", isMain: true },
+  settings:         { title: "Settings", back: "profile" },
+  admin:            { title: "Admin Panel", back: "profile" },
+  "my-business":    { title: "My Business", back: "profile" },
+  "my-events":      { title: "My Events", back: "profile" },
+  "business-setup": { title: "Register Business", back: "my-business" },
+  notifications:    { title: "Notifications", back: "dashboard" },
+  history:          { title: "History", back: "profile" },
+};
+
 function AppContent() {
   const [currentPage, setCurrentPage] = useState<Page>("landing");
   const { isAuthModalOpen, openAuthModal, closeAuthModal } = useAuthModal();
@@ -46,14 +70,14 @@ function AppContent() {
 
   const navigate = (page: Page) => setCurrentPage(page);
 
-  const handleGetStarted = () => {
-    setCurrentPage("dashboard");
-  };
+  const config = PAGE_CONFIG[currentPage];
+  const showAppBar = currentPage !== "landing";
+  const showNav = currentPage !== "landing";
 
   const renderPage = () => {
     switch (currentPage) {
       case "landing":
-        return <LandingPage onGetStarted={handleGetStarted} />;
+        return <LandingPage onGetStarted={() => navigate("dashboard")} />;
       case "dashboard":
         return (
           <DashboardPage
@@ -95,17 +119,9 @@ function AppContent() {
           />
         );
       case "my-events":
-        return (
-          <MyEventsPage
-            onBack={() => navigate("profile")}
-          />
-        );
+        return <MyEventsPage onBack={() => navigate("profile")} />;
       case "business-setup":
-        return (
-          <BusinessSetupPage
-            onBack={() => navigate("my-business")}
-          />
-        );
+        return <BusinessSetupPage onBack={() => navigate("my-business")} />;
       case "notifications":
         return (
           <NotificationsPage
@@ -116,20 +132,29 @@ function AppContent() {
       case "history":
         return <HistoryPage onBack={() => navigate("profile")} />;
       default:
-        return <DashboardPage
-          onNavigateToMap={() => navigate("map")}
-          onNavigateToRooms={() => navigate("rooms")}
-          onNavigateToBusinesses={() => navigate("businesses")}
-          onNavigateToEvents={() => navigate("events")}
-        />;
+        return (
+          <DashboardPage
+            onNavigateToMap={() => navigate("map")}
+            onNavigateToRooms={() => navigate("rooms")}
+            onNavigateToBusinesses={() => navigate("businesses")}
+            onNavigateToEvents={() => navigate("events")}
+          />
+        );
     }
   };
 
-  const showNav = currentPage !== "landing";
-
   return (
     <div className="flex flex-col h-screen overflow-hidden bg-background text-foreground">
-      <div className="flex-1 overflow-hidden relative">
+      {showAppBar && (
+        <AppBar
+          title={config.title}
+          subtitle={config.subtitle}
+          onBack={config.back ? () => navigate(config.back!) : undefined}
+          isMain={config.isMain}
+          onNotifications={config.isMain ? () => navigate("notifications") : undefined}
+        />
+      )}
+      <div key={currentPage} className="flex-1 overflow-hidden relative page-enter">
         {renderPage()}
       </div>
       {showNav && (
@@ -141,7 +166,10 @@ function AppContent() {
           userRole={user?.role}
         />
       )}
-      <AuthModal open={isAuthModalOpen} onOpenChange={(open) => { if (!open) closeAuthModal(); else openAuthModal(); }} />
+      <AuthModal
+        open={isAuthModalOpen}
+        onOpenChange={(open) => { if (!open) closeAuthModal(); else openAuthModal(); }}
+      />
     </div>
   );
 }

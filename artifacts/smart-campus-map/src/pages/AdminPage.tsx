@@ -67,14 +67,6 @@ export default function AdminPage({ onBack }: AdminPageProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <header className="p-4 border-b bg-background flex items-center gap-3">
-        <Button variant="ghost" size="icon" onClick={onBack} data-testid="button-back"><ArrowLeft className="h-5 w-5" /></Button>
-        <h1 className="text-lg font-bold">Admin Panel</h1>
-        {(pendingBusinesses.length + pendingEvents.length) > 0 && (
-          <Badge variant="destructive" className="ml-1">{pendingBusinesses.length + pendingEvents.length}</Badge>
-        )}
-      </header>
-
       <div className="flex-1 overflow-hidden">
         <Tabs defaultValue="rooms" className="h-full flex flex-col">
           <div className="border-b px-4">
