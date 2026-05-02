@@ -21,8 +21,8 @@ export default function BusinessesPage() {
   const [navigationDestination, setNavigationDestination] = useState<{ name: string; type: string } | null>(null);
 
   const { data: businesses = [], isLoading } = useQuery<Business[]>({ queryKey: ["/api/businesses"] });
-  const { data: favoriteBusinesses = [] } = useQuery<FavoriteBusiness[]>({ queryKey: ["/api/favorites/businesses"], retry: false });
-  const favoriteBusinessIds = useMemo(() => new Set(favoriteBusinesses.map((b) => b.businessId)), [favoriteBusinesses]);
+  const { data: favoriteBusinesses } = useQuery<FavoriteBusiness[]>({ queryKey: ["/api/favorites/businesses"], retry: false });
+  const favoriteBusinessIds = useMemo(() => new Set((favoriteBusinesses ?? []).map((b) => b.businessId)), [favoriteBusinesses]);
 
   const liveBusinesses = businesses.filter((b) => b.status === "live");
   const filteredBusinesses = liveBusinesses.filter((b) => {
