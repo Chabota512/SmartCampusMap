@@ -1,7 +1,4 @@
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Navigation, Heart, Calendar, Clock, MapPin, Users, CheckCircle } from "lucide-react";
+import { Heart, Clock, MapPin, Users, CheckCircle, Calendar } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +21,23 @@ export interface EventCardProps {
   onViewDetails?: () => void;
 }
 
+const categoryColors: Record<string, { bg: string; text: string }> = {
+  academic: { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-700 dark:text-blue-400" },
+  social: { bg: "bg-pink-100 dark:bg-pink-900/30", text: "text-pink-700 dark:text-pink-400" },
+  sports: { bg: "bg-orange-100 dark:bg-orange-900/30", text: "text-orange-700 dark:text-orange-400" },
+  tech: { bg: "bg-indigo-100 dark:bg-indigo-900/30", text: "text-indigo-700 dark:text-indigo-400" },
+  arts: { bg: "bg-purple-100 dark:bg-purple-900/30", text: "text-purple-700 dark:text-purple-400" },
+  career: { bg: "bg-teal-100 dark:bg-teal-900/30", text: "text-teal-700 dark:text-teal-400" },
+};
+
+function getCatColor(category: string) {
+  const key = category.toLowerCase();
+  for (const [k, v] of Object.entries(categoryColors)) {
+    if (key.includes(k)) return v;
+  }
+  return { bg: "bg-secondary/20", text: "text-secondary-foreground" };
+}
+
 export function EventCard({ id, title, organizer, date, time, location, attendees, category, image, isFavorited = false, isRegistered = false, onNavigate, onViewDetails }: EventCardProps) {
   const { toast } = useToast();
   const { openAuthModal } = useAuthModal();
@@ -35,11 +49,11 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/favorites/events"] });
-      toast({ title: isFavorited ? "Removed from favorites" : "Added to favorites" });
+      toast({ title: isFavorited ? "Removed from saved" : "Event saved!" });
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) openAuthModal();
-      else toast({ title: "Error", description: "Failed to update favorites", variant: "destructive" });
+      else toast({ title: "Error", description: "Couldn't update favorites", variant: "destructive" });
     },
   });
 
@@ -51,7 +65,7 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/events"] });
       queryClient.invalidateQueries({ queryKey: ["/api/favorites/events"] });
-      toast({ title: isRegistered ? "Unregistered" : "Registered for event!" });
+      toast({ title: isRegistered ? "Unregistered" : "You're going! 🎉" });
     },
     onError: (error: Error) => {
       if (isUnauthorizedError(error)) openAuthModal();
@@ -59,42 +73,54 @@ export function EventCard({ id, title, organizer, date, time, location, attendee
     },
   });
 
+  const catColor = getCatColor(category);
+  const [dateMonth, ...dateRest] = date.split(" ");
+
   return (
-    <Card className="overflow-hidden shadow-sm hover-elevate active-elevate-2 cursor-pointer" data-testid={`card-event-${title}`}>
+    <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm" data-testid={`card-event-${title}`}>
       {image && (
-        <div className="h-24 w-full overflow-hidden">
+        <div className="h-28 overflow-hidden relative">
           <img src={image} alt={title} className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+          <span className={`absolute top-2 left-2 text-[11px] font-semibold px-2 py-0.5 rounded-full ${catColor.bg} ${catColor.text}`}>{category}</span>
         </div>
       )}
-      <div className="p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <Badge variant="secondary" className="rounded-full text-[10px]">{category}</Badge>
-              {isRegistered && <Badge className="rounded-full text-[10px] bg-primary/10 text-primary"><CheckCircle className="h-2.5 w-2.5 mr-1" />Registered</Badge>}
-            </div>
-            <h3 className="text-sm font-semibold leading-tight mb-1" data-testid={`text-event-title-${title}`}>{title}</h3>
-            <p className="text-xs text-muted-foreground mb-1.5">{organizer}</p>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <div className="flex items-center gap-0.5"><Calendar className="h-3 w-3 text-muted-foreground" /><span className="text-[11px] text-muted-foreground">{date}</span></div>
-              <div className="flex items-center gap-0.5"><Clock className="h-3 w-3 text-muted-foreground" /><span className="text-[11px] text-muted-foreground">{time}</span></div>
-              <div className="flex items-center gap-0.5"><MapPin className="h-3 w-3 text-muted-foreground" /><span className="text-[11px] text-muted-foreground truncate max-w-[100px]">{location}</span></div>
-              <div className="flex items-center gap-0.5"><Users className="h-3 w-3 text-muted-foreground" /><span className="text-[11px] text-muted-foreground">{attendees}</span></div>
-            </div>
-          </div>
-          <div className="flex flex-col gap-1">
-            <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); toggleFavoriteMutation.mutate(); }} disabled={toggleFavoriteMutation.isPending} data-testid={`button-favorite-${id}`}>
-              <Heart className={`h-3.5 w-3.5 ${isFavorited ? "fill-destructive text-destructive" : ""}`} />
-            </Button>
-            <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); toggleRegistrationMutation.mutate(); }} disabled={toggleRegistrationMutation.isPending} data-testid={`button-register-${id}`}>
-              <CheckCircle className={`h-3.5 w-3.5 ${isRegistered ? "fill-primary text-primary" : ""}`} />
-            </Button>
-            {onNavigate && (
-              <Button size="icon" variant="ghost" onClick={onNavigate} data-testid={`button-navigate-${id}`}><Navigation className="h-3.5 w-3.5" /></Button>
-            )}
+      <div className="flex gap-3 p-3">
+        <div className="flex-shrink-0 flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-primary/10 text-center">
+          <span className="text-[10px] font-bold text-primary/70 uppercase leading-none">{dateMonth || date.slice(0, 3)}</span>
+          <span className="text-lg font-black text-primary leading-tight">{dateRest[0] ? dateRest[0].replace(",", "") : "—"}</span>
+        </div>
+        <div className="flex-1 min-w-0">
+          {!image && <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full mb-1.5 ${catColor.bg} ${catColor.text}`}>{category}</span>}
+          <h3 className="text-sm font-bold leading-snug" data-testid={`text-event-title-${title}`}>{title}</h3>
+          <p className="text-xs text-muted-foreground mb-2">{organizer}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <Clock className="h-3 w-3" />{time}
+            </span>
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <MapPin className="h-3 w-3" />
+              <span className="truncate max-w-[90px]">{location}</span>
+            </span>
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <Users className="h-3 w-3" />{attendees} going
+            </span>
           </div>
         </div>
+        <div className="flex flex-col items-center gap-1.5 flex-shrink-0">
+          <button onClick={(e) => { e.stopPropagation(); toggleFavoriteMutation.mutate(); }} disabled={toggleFavoriteMutation.isPending} className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-muted transition-colors" data-testid={`button-favorite-${id}`}>
+            <Heart className={`h-4 w-4 ${isFavorited ? "fill-rose-500 text-rose-500" : "text-muted-foreground"}`} />
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); toggleRegistrationMutation.mutate(); }} disabled={toggleRegistrationMutation.isPending} className={`h-8 w-8 flex items-center justify-center rounded-xl transition-colors ${isRegistered ? "bg-primary/10" : "hover:bg-muted"}`} data-testid={`button-register-${id}`}>
+            <CheckCircle className={`h-4 w-4 ${isRegistered ? "fill-primary/20 text-primary" : "text-muted-foreground"}`} />
+          </button>
+        </div>
       </div>
-    </Card>
+      {isRegistered && (
+        <div className="mx-3 mb-3 flex items-center gap-2 p-2 rounded-xl bg-primary/8 text-primary text-xs font-medium">
+          <CheckCircle className="h-3.5 w-3.5" />You're registered for this event
+        </div>
+      )}
+    </div>
   );
 }

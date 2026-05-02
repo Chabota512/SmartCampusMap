@@ -8,9 +8,13 @@ import { BusinessCardSkeleton } from "@/components/skeletons/BusinessCardSkeleto
 import { EmptyState } from "@/components/EmptyState";
 import { Store } from "lucide-react";
 import type { Business, FavoriteBusiness } from "@/types/schema";
+import { cn } from "@/lib/utils";
+
+const ALL_CATEGORIES = ["All", "Food", "Drinks", "Stationary", "Tech", "Fashion", "Services"];
 
 export default function BusinessesPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
   const [contactDialogOpen, setContactDialogOpen] = useState(false);
   const [directionsOpen, setDirectionsOpen] = useState(false);
@@ -21,11 +25,14 @@ export default function BusinessesPage() {
   const favoriteBusinessIds = useMemo(() => new Set(favoriteBusinesses.map((b) => b.businessId)), [favoriteBusinesses]);
 
   const liveBusinesses = businesses.filter((b) => b.status === "live");
-  const filteredBusinesses = liveBusinesses.filter((b) =>
-    b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    b.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (b.description?.toLowerCase() ?? "").includes(searchQuery.toLowerCase()),
-  );
+  const filteredBusinesses = liveBusinesses.filter((b) => {
+    const matchesSearch =
+      b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      b.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (b.description?.toLowerCase() ?? "").includes(searchQuery.toLowerCase());
+    const matchesCat = activeCategory === "All" || b.category.toLowerCase().includes(activeCategory.toLowerCase());
+    return matchesSearch && matchesCat;
+  });
 
   const handleChat = (business: Business) => {
     setSelectedBusiness(business);
@@ -38,16 +45,28 @@ export default function BusinessesPage() {
   };
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-3 border-b bg-background">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-serif font-bold whitespace-nowrap">Businesses</h1>
-          <div className="flex-1 min-w-0">
-            <SearchBar onSearch={setSearchQuery} placeholder="Search businesses..." />
-          </div>
+    <div className="flex flex-col h-full bg-background">
+      <div className="px-4 pt-5 pb-3 border-b border-border bg-background">
+        <h1 className="text-xl font-bold mb-3">Campus Businesses</h1>
+        <SearchBar onSearch={setSearchQuery} placeholder="Search businesses..." />
+        <div className="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-0.5">
+          {ALL_CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={cn(
+                "px-3 h-8 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors",
+                activeCategory === cat
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-3 space-y-2 pb-20">
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 pb-20">
         {isLoading ? (
           [...Array(5)].map((_, i) => <BusinessCardSkeleton key={i} />)
         ) : filteredBusinesses.length > 0 ? (
@@ -67,7 +86,7 @@ export default function BusinessesPage() {
             />
           ))
         ) : (
-          <EmptyState icon={Store} title="No Businesses Found" description="Try different search terms" action={{ label: "View All", onClick: () => setSearchQuery("") }} />
+          <EmptyState icon={Store} title="No Businesses Found" description="Try different search terms or category" action={{ label: "View All", onClick: () => { setSearchQuery(""); setActiveCategory("All"); } }} />
         )}
       </div>
       {selectedBusiness && (

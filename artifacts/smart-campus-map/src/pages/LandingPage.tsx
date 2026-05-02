@@ -1,62 +1,104 @@
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { MapPin, Search, Store, Calendar, Navigation, Star, Zap } from "lucide-react";
+import { MapPin, DoorOpen, Store, Calendar, ArrowRight, Sparkles } from "lucide-react";
 
 interface LandingPageProps {
   onGetStarted: () => void;
 }
 
 export default function LandingPage({ onGetStarted }: LandingPageProps) {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+
   return (
-    <div className="flex flex-col h-full overflow-y-auto">
-      <section className="relative px-4 pt-12 pb-8 text-center bg-gradient-to-br from-primary/10 via-background to-secondary/5">
+    <div className="flex flex-col h-full overflow-y-auto bg-background">
+      <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-[hsl(158_64%_25%)] px-5 pt-14 pb-10 text-primary-foreground">
+        <div className="absolute top-0 right-0 w-56 h-56 rounded-full bg-white/5 -translate-y-20 translate-x-16" />
+        <div className="absolute bottom-0 left-0 w-40 h-40 rounded-full bg-white/5 translate-y-16 -translate-x-10" />
         <div className="relative z-10">
-          <div className="flex justify-center mb-4">
-            <div className="h-16 w-16 rounded-xl bg-primary flex items-center justify-center">
-              <MapPin className="h-9 w-9 text-primary-foreground" />
+          <div className="flex items-center gap-2 mb-5">
+            <div className="h-10 w-10 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-sm">
+              <MapPin className="h-5 w-5 text-white" />
             </div>
+            <span className="text-white/80 text-sm font-medium">CBU Navigator</span>
           </div>
-          <h1 className="text-3xl font-serif font-bold mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            Smart CampusMap
+          <p className="text-white/70 text-sm mb-1">{greeting} 👋</p>
+          <h1 className="text-3xl font-bold text-white leading-tight mb-3">
+            Find your way<br />around campus
           </h1>
-          <p className="text-lg font-semibold text-foreground mb-2">Copperbelt University</p>
-          <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-            Your campus navigator. Find rooms, discover businesses, and connect with events - all in one place.
+          <p className="text-white/75 text-sm leading-relaxed mb-6 max-w-xs">
+            Rooms, businesses, events — everything you need as a CBU student, right here.
           </p>
-          <Button size="default" onClick={onGetStarted} className="rounded-full px-6" data-testid="button-get-started">
+          <Button
+            onClick={onGetStarted}
+            className="bg-white text-primary font-semibold hover:bg-white/90 rounded-xl px-6 h-11 gap-2 shadow-lg"
+            data-testid="button-get-started"
+          >
+            <Sparkles className="h-4 w-4" />
             Get Started
-            <Navigation className="ml-2 h-4 w-4" />
           </Button>
         </div>
-      </section>
+      </div>
 
-      <section className="px-4 py-6">
-        <h2 className="text-xl font-serif font-bold text-center mb-4">Everything You Need</h2>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 max-w-4xl mx-auto">
+      <div className="px-5 py-6 flex-1">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">What you can do</p>
+        <div className="space-y-3">
           {[
-            { icon: MapPin, title: "Campus Navigation", desc: "Find any building, classroom, or office with turn-by-turn directions", color: "bg-primary/10 text-primary" },
-            { icon: Search, title: "Find Study Spaces", desc: "Discover available rooms with live status and community ratings", color: "bg-secondary/10 text-secondary" },
-            { icon: Store, title: "Campus Businesses", desc: "Explore cafes, shops, and services near you on campus", color: "bg-chart-3/10 text-chart-3" },
-            { icon: Calendar, title: "Campus Events", desc: "Stay updated with workshops, festivals, and campus activities", color: "bg-chart-4/10 text-chart-4" },
-            { icon: Star, title: "Rate & Review", desc: "Share your experience and help others find the best spaces", color: "bg-primary/10 text-primary" },
-            { icon: Zap, title: "Real-time Updates", desc: "Get instant notifications about room availability and events", color: "bg-secondary/10 text-secondary" },
-          ].map(({ icon: Icon, title, desc, color }) => (
-            <Card key={title} className="p-3 shadow-sm hover-elevate active-elevate-2">
-              <div className={`h-10 w-10 rounded-full ${color} flex items-center justify-center mb-2`}>
+            {
+              icon: DoorOpen,
+              color: "bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600",
+              dot: "bg-emerald-500",
+              title: "Find free study rooms",
+              desc: "See live availability and community ratings for every room on campus.",
+            },
+            {
+              icon: Store,
+              color: "bg-amber-50 dark:bg-amber-900/20 text-amber-600",
+              dot: "bg-amber-500",
+              title: "Discover campus businesses",
+              desc: "Browse cafes, shops, and services. Contact them directly via WhatsApp.",
+            },
+            {
+              icon: Calendar,
+              color: "bg-violet-50 dark:bg-violet-900/20 text-violet-600",
+              dot: "bg-violet-500",
+              title: "Stay up on events",
+              desc: "Find workshops, competitions, and social events happening this week.",
+            },
+            {
+              icon: MapPin,
+              color: "bg-sky-50 dark:bg-sky-900/20 text-sky-600",
+              dot: "bg-sky-500",
+              title: "Navigate with directions",
+              desc: "Get turn-by-turn walking directions to any spot on campus.",
+            },
+          ].map(({ icon: Icon, color, dot, title, desc }) => (
+            <div key={title} className="flex items-start gap-4 p-3.5 rounded-2xl bg-card border border-border/60">
+              <div className={`h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 ${color}`}>
                 <Icon className="h-5 w-5" />
               </div>
-              <h3 className="font-semibold text-sm mb-1">{title}</h3>
-              <p className="text-xs text-muted-foreground">{desc}</p>
-            </Card>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <div className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+                  <h3 className="text-sm font-semibold">{title}</h3>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
+              </div>
+            </div>
           ))}
         </div>
-      </section>
+      </div>
 
-      <section className="px-4 py-6 text-center bg-muted/30">
-        <h2 className="text-xl font-serif font-bold mb-2">Ready to Navigate Smarter?</h2>
-        <p className="text-sm text-muted-foreground mb-4 max-w-md mx-auto">Join thousands of CBU students already using Smart CampusMap</p>
-        <Button size="default" onClick={onGetStarted} className="rounded-full px-6" data-testid="button-cta-start">Start Exploring</Button>
-      </section>
+      <div className="px-5 pb-8">
+        <button
+          onClick={onGetStarted}
+          className="w-full h-12 bg-primary text-primary-foreground font-semibold rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform"
+          data-testid="button-cta-start"
+        >
+          Start exploring campus
+          <ArrowRight className="h-4 w-4" />
+        </button>
+        <p className="text-center text-xs text-muted-foreground mt-3">Free to use · No ads · Made for CBU students</p>
+      </div>
     </div>
   );
 }

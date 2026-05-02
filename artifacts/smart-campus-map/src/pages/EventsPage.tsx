@@ -2,12 +2,12 @@ import { EventCard } from "@/components/EventCard";
 import { SearchBar } from "@/components/SearchBar";
 import { DirectionsPanel } from "@/components/DirectionsPanel";
 import { useState, useMemo } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventCardSkeleton } from "@/components/skeletons/EventCardSkeleton";
 import { EmptyState } from "@/components/EmptyState";
 import { Calendar } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { Event, FavoriteEvent } from "@/types/schema";
+import { cn } from "@/lib/utils";
 
 export default function EventsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -19,12 +19,9 @@ export default function EventsPage() {
   const { data: favoriteEvents = [] } = useQuery<FavoriteEvent[]>({ queryKey: ["/api/favorites/events"], retry: false });
   const favoriteEventIds = useMemo(() => new Set(favoriteEvents.map((e) => e.eventId)), [favoriteEvents]);
 
-  const categories = useMemo(() => {
-    const cats = new Set(events.map((e) => e.category));
-    return Array.from(cats);
-  }, [events]);
-
+  const categories = useMemo(() => Array.from(new Set(events.map((e) => e.category))), [events]);
   const liveEvents = events.filter((e) => e.status === "live");
+
   const filteredEvents = liveEvents.filter((event) => {
     const matchesSearch =
       event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -40,26 +37,36 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="p-3 space-y-2 border-b bg-background">
-        <div className="flex items-center gap-2">
-          <h1 className="text-xl font-serif font-bold whitespace-nowrap">Events</h1>
-          <div className="flex-1 min-w-0">
-            <SearchBar onSearch={setSearchQuery} placeholder="Search events..." />
-          </div>
-        </div>
-        <div className="overflow-x-auto">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="h-8 flex w-max gap-1">
-              <TabsTrigger value="all" className="text-xs px-3 py-1" data-testid="tab-all-events">All</TabsTrigger>
-              {categories.slice(0, 5).map((cat) => (
-                <TabsTrigger key={cat} value={cat} className="text-xs px-3 py-1">{cat}</TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+    <div className="h-full flex flex-col bg-background">
+      <div className="px-4 pt-5 pb-3 border-b border-border bg-background">
+        <h1 className="text-xl font-bold mb-3">Events</h1>
+        <SearchBar onSearch={setSearchQuery} placeholder="Search events..." />
+        <div className="flex gap-1.5 mt-3 overflow-x-auto no-scrollbar pb-0.5">
+          <button
+            onClick={() => setActiveTab("all")}
+            className={cn(
+              "px-3 h-8 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors",
+              activeTab === "all" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+            )}
+            data-testid="tab-all-events"
+          >
+            All events
+          </button>
+          {categories.slice(0, 6).map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveTab(cat)}
+              className={cn(
+                "px-3 h-8 rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors capitalize",
+                activeTab === cat ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {cat}
+            </button>
+          ))}
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-3 space-y-2 pb-20">
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2 pb-20">
         {isLoading ? (
           [...Array(4)].map((_, i) => <EventCardSkeleton key={i} />)
         ) : filteredEvents.length > 0 ? (
