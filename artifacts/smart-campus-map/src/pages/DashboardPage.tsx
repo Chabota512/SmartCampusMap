@@ -1,5 +1,4 @@
-import { Button } from "@/components/ui/button";
-import { MapPin, DoorOpen, Store, Calendar, ChevronRight, Compass, Bell } from "lucide-react";
+import { DoorOpen, Store, Calendar, ChevronRight, Compass, Navigation2, Zap } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { RoomCard } from "@/components/RoomCard";
 import { BusinessCard } from "@/components/BusinessCard";
@@ -17,93 +16,261 @@ interface DashboardPageProps {
   onNavigateToEvents: () => void;
 }
 
-function StatTile({ value, label, color, onClick }: { value: number; label: string; color: string; onClick: () => void }) {
+function QuickStatCard({
+  value,
+  label,
+  icon: Icon,
+  iconColor,
+  iconBg,
+  onClick,
+}: {
+  value: number;
+  label: string;
+  icon: typeof DoorOpen;
+  iconColor: string;
+  iconBg: string;
+  onClick: () => void;
+}) {
   return (
-    <button onClick={onClick} className="flex-1 rounded-2xl p-3 text-left bg-card border border-border active:scale-[0.97] transition-transform shadow-sm">
-      <div className={`text-2xl font-black mb-0.5 ${color}`}>{value}</div>
-      <div className="text-[11px] text-muted-foreground font-medium leading-tight">{label}</div>
+    <button
+      onClick={onClick}
+      className="flex-1 rounded-2xl p-3.5 text-left bg-card border border-border active:scale-[0.97] transition-transform"
+    >
+      <div
+        className="h-8 w-8 rounded-xl flex items-center justify-center mb-2"
+        style={{ background: iconBg }}
+      >
+        <Icon className="h-4 w-4" style={{ color: iconColor }} />
+      </div>
+      <div className="text-2xl font-black leading-none mb-0.5">{value}</div>
+      <div className="text-[11px] text-muted-foreground font-medium">{label}</div>
     </button>
   );
 }
 
-function SectionHeader({ icon: Icon, iconColor, title, onSeeAll }: { icon: typeof DoorOpen; iconColor: string; title: string; onSeeAll: () => void }) {
+function SectionHeader({
+  icon: Icon,
+  iconColor,
+  iconBg,
+  title,
+  onSeeAll,
+}: {
+  icon: typeof DoorOpen;
+  iconColor: string;
+  iconBg: string;
+  title: string;
+  onSeeAll: () => void;
+}) {
   return (
     <div className="flex items-center justify-between mb-3">
-      <div className="flex items-center gap-2">
-        <div className={`h-7 w-7 rounded-lg flex items-center justify-center ${iconColor}`}>
-          <Icon className="h-3.5 w-3.5" />
+      <div className="flex items-center gap-2.5">
+        <div
+          className="h-8 w-8 rounded-xl flex items-center justify-center"
+          style={{ background: iconBg }}
+        >
+          <Icon className="h-4 w-4" style={{ color: iconColor }} />
         </div>
         <h2 className="text-sm font-bold">{title}</h2>
       </div>
-      <button onClick={onSeeAll} className="flex items-center gap-0.5 text-xs text-primary font-semibold">
+      <button
+        onClick={onSeeAll}
+        className="flex items-center gap-0.5 text-xs text-primary font-semibold"
+      >
         See all <ChevronRight className="h-3.5 w-3.5" />
       </button>
     </div>
   );
 }
 
-export default function DashboardPage({ onNavigateToMap, onNavigateToRooms, onNavigateToBusinesses, onNavigateToEvents }: DashboardPageProps) {
-  const { data: user } = useQuery<User | null>({ queryKey: ["/api/auth/user"] });
-  const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({ queryKey: ["/api/dashboard/stats"] });
-  const { data: rooms = [], isLoading: roomsLoading } = useQuery<Room[]>({ queryKey: ["/api/rooms"] });
-  const { data: businesses = [], isLoading: businessesLoading } = useQuery<Business[]>({ queryKey: ["/api/businesses"] });
-  const { data: events = [], isLoading: eventsLoading } = useQuery<Event[]>({ queryKey: ["/api/events"] });
-  const { data: favoriteRooms = [] } = useQuery<FavoriteRoom[]>({ queryKey: ["/api/favorites/rooms"], retry: false });
-  const { data: favoriteBusinesses = [] } = useQuery<FavoriteBusiness[]>({ queryKey: ["/api/favorites/businesses"], retry: false });
-  const { data: favoriteEvents = [] } = useQuery<FavoriteEvent[]>({ queryKey: ["/api/favorites/events"], retry: false });
+function EmptySection({ icon: Icon, text }: { icon: typeof DoorOpen; text: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-7 text-center rounded-2xl border border-dashed border-border bg-muted/20">
+      <Icon className="h-7 w-7 text-muted-foreground/30 mb-2" />
+      <p className="text-xs text-muted-foreground">{text}</p>
+    </div>
+  );
+}
 
-  const favoriteRoomIds = useMemo(() => new Set(favoriteRooms.map((r) => r.roomId)), [favoriteRooms]);
-  const favoriteBusinessIds = useMemo(() => new Set(favoriteBusinesses.map((b) => b.businessId)), [favoriteBusinesses]);
-  const favoriteEventIds = useMemo(() => new Set(favoriteEvents.map((e) => e.eventId)), [favoriteEvents]);
+export default function DashboardPage({
+  onNavigateToMap,
+  onNavigateToRooms,
+  onNavigateToBusinesses,
+  onNavigateToEvents,
+}: DashboardPageProps) {
+  const { data: user } = useQuery<User | null>({ queryKey: ["/api/auth/user"] });
+  const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
+    queryKey: ["/api/dashboard/stats"],
+  });
+  const { data: rooms = [], isLoading: roomsLoading } = useQuery<Room[]>({
+    queryKey: ["/api/rooms"],
+  });
+  const { data: businesses = [], isLoading: businessesLoading } = useQuery<Business[]>({
+    queryKey: ["/api/businesses"],
+  });
+  const { data: events = [], isLoading: eventsLoading } = useQuery<Event[]>({
+    queryKey: ["/api/events"],
+  });
+  const { data: favoriteRooms } = useQuery<FavoriteRoom[]>({
+    queryKey: ["/api/favorites/rooms"],
+    retry: false,
+  });
+  const { data: favoriteBusinesses } = useQuery<FavoriteBusiness[]>({
+    queryKey: ["/api/favorites/businesses"],
+    retry: false,
+  });
+  const { data: favoriteEvents } = useQuery<FavoriteEvent[]>({
+    queryKey: ["/api/favorites/events"],
+    retry: false,
+  });
+
+  const favoriteRoomIds = useMemo(
+    () => new Set((favoriteRooms ?? []).map((r) => r.roomId)),
+    [favoriteRooms]
+  );
+  const favoriteBusinessIds = useMemo(
+    () => new Set((favoriteBusinesses ?? []).map((b) => b.businessId)),
+    [favoriteBusinesses]
+  );
+  const favoriteEventIds = useMemo(
+    () => new Set((favoriteEvents ?? []).map((e) => e.eventId)),
+    [favoriteEvents]
+  );
 
   const freeRooms = rooms.filter((r) => r.status === "free").slice(0, 3);
   const liveBusinesses = businesses.filter((b) => b.status === "live").slice(0, 3);
   const upcomingEvents = events.filter((e) => e.status === "live").slice(0, 3);
 
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const firstName = user ? (user.firstName || user.email.split("@")[0]) : null;
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const firstName = user ? user.firstName || user.email.split("@")[0] : null;
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto pb-20 bg-background">
-      <div className="bg-gradient-to-br from-primary via-primary/95 to-[hsl(158_64%_25%)] px-4 pt-10 pb-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-white/5 -translate-y-12 translate-x-8" />
+    <div className="flex flex-col h-full overflow-y-auto pb-24 bg-background">
+      {/* Hero header */}
+      <div
+        className="relative overflow-hidden px-5 pt-10 pb-6"
+        style={{
+          background:
+            "linear-gradient(145deg, hsl(158 64% 28%) 0%, hsl(158 64% 18%) 100%)",
+        }}
+      >
+        {/* Decorative bubbles */}
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            width: 220,
+            height: 220,
+            top: -60,
+            right: -60,
+            background: "rgba(255,255,255,0.05)",
+          }}
+        />
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            width: 120,
+            height: 120,
+            bottom: -30,
+            left: -20,
+            background: "rgba(255,255,255,0.04)",
+          }}
+        />
+
+        {/* Greeting row */}
         <div className="relative z-10 flex items-start justify-between mb-5">
           <div>
-            <p className="text-white/70 text-xs mb-0.5">{greeting} 👋</p>
-            <h1 className="text-xl font-bold text-white">
+            <p className="text-white/60 text-xs mb-0.5">{greeting} 👋</p>
+            <h1 className="text-xl font-extrabold text-white leading-tight">
               {firstName ? `Hey, ${firstName}!` : "Welcome to CBU"}
             </h1>
-            <p className="text-white/60 text-xs mt-0.5">Copperbelt University</p>
+            <p className="text-white/50 text-xs mt-0.5">Copperbelt University</p>
           </div>
-          <button onClick={onNavigateToMap} className="h-9 w-9 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+          <button
+            onClick={onNavigateToMap}
+            className="h-10 w-10 rounded-2xl flex items-center justify-center"
+            style={{ background: "rgba(255,255,255,0.13)" }}
+          >
             <Compass className="h-5 w-5 text-white" />
           </button>
         </div>
 
-        <div className="flex gap-2">
+        {/* Quick-action row */}
+        <div className="relative z-10 flex gap-2 mb-5">
+          <button
+            onClick={onNavigateToMap}
+            className="flex-1 flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold text-white"
+            style={{ background: "rgba(255,255,255,0.12)" }}
+          >
+            <Navigation2 className="h-4 w-4 opacity-80" />
+            Open map
+          </button>
+          <button
+            onClick={onNavigateToEvents}
+            className="flex-1 flex items-center gap-2 rounded-2xl px-3 py-2.5 text-xs font-semibold text-white"
+            style={{ background: "rgba(255,255,255,0.12)" }}
+          >
+            <Zap className="h-4 w-4 opacity-80" />
+            Today's events
+          </button>
+        </div>
+
+        {/* Stat tiles */}
+        <div className="relative z-10 flex gap-2">
           {statsLoading ? (
             <>
-              <div className="flex-1 h-16 rounded-2xl bg-white/10 animate-pulse" />
-              <div className="flex-1 h-16 rounded-2xl bg-white/10 animate-pulse" />
-              <div className="flex-1 h-16 rounded-2xl bg-white/10 animate-pulse" />
+              <div className="flex-1 h-20 rounded-2xl bg-white/10 animate-pulse" />
+              <div className="flex-1 h-20 rounded-2xl bg-white/10 animate-pulse" />
+              <div className="flex-1 h-20 rounded-2xl bg-white/10 animate-pulse" />
             </>
           ) : (
             <>
-              <StatTile value={stats?.freeRooms ?? 0} label="Free rooms" color="text-emerald-600" onClick={onNavigateToRooms} />
-              <StatTile value={stats?.liveBusinesses ?? 0} label="Businesses" color="text-amber-500" onClick={onNavigateToBusinesses} />
-              <StatTile value={stats?.liveEvents ?? 0} label="Events" color="text-violet-600" onClick={onNavigateToEvents} />
+              <QuickStatCard
+                value={stats?.freeRooms ?? 0}
+                label="Free rooms"
+                icon={DoorOpen}
+                iconColor="#10b981"
+                iconBg="rgba(16,185,129,0.15)"
+                onClick={onNavigateToRooms}
+              />
+              <QuickStatCard
+                value={stats?.liveBusinesses ?? 0}
+                label="Businesses"
+                icon={Store}
+                iconColor="#f59e0b"
+                iconBg="rgba(245,158,11,0.15)"
+                onClick={onNavigateToBusinesses}
+              />
+              <QuickStatCard
+                value={stats?.liveEvents ?? 0}
+                label="Events"
+                icon={Calendar}
+                iconColor="#8b5cf6"
+                iconBg="rgba(139,92,246,0.15)"
+                onClick={onNavigateToEvents}
+              />
             </>
           )}
         </div>
       </div>
 
-      <div className="p-4 space-y-6">
+      {/* Content sections */}
+      <div className="px-4 pt-5 space-y-7">
+        {/* Rooms */}
         <section>
-          <SectionHeader icon={DoorOpen} iconColor="bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600" title="Available Rooms" onSeeAll={onNavigateToRooms} />
+          <SectionHeader
+            icon={DoorOpen}
+            iconColor="#10b981"
+            iconBg="rgba(16,185,129,0.12)"
+            title="Available Rooms"
+            onSeeAll={onNavigateToRooms}
+          />
           <div className="space-y-2">
             {roomsLoading ? (
-              <><RoomCardSkeleton /><RoomCardSkeleton /></>
+              <>
+                <RoomCardSkeleton />
+                <RoomCardSkeleton />
+              </>
             ) : freeRooms.length > 0 ? (
               freeRooms.map((room) => (
                 <RoomCard
@@ -112,26 +279,36 @@ export default function DashboardPage({ onNavigateToMap, onNavigateToRooms, onNa
                   roomNumber={room.roomNumber}
                   building={room.building}
                   status={room.status}
-                  ratings={{ quietness: room.quietness, groupFriendly: room.groupFriendly, lighting: room.lighting }}
+                  ratings={{
+                    quietness: room.quietness,
+                    groupFriendly: room.groupFriendly,
+                    lighting: room.lighting,
+                  }}
                   distance={room.distance ?? undefined}
                   isFavorited={favoriteRoomIds.has(room.id)}
                 />
               ))
             ) : (
-              <div className="flex flex-col items-center justify-center py-6 text-center rounded-2xl border border-dashed border-border bg-muted/30">
-                <DoorOpen className="h-8 w-8 text-muted-foreground/40 mb-2" />
-                <p className="text-sm text-muted-foreground">No free rooms right now</p>
-                <p className="text-xs text-muted-foreground/60 mt-0.5">Check back later or browse all rooms</p>
-              </div>
+              <EmptySection icon={DoorOpen} text="No free rooms right now — check back later" />
             )}
           </div>
         </section>
 
+        {/* Businesses */}
         <section>
-          <SectionHeader icon={Store} iconColor="bg-amber-100 dark:bg-amber-900/30 text-amber-600" title="Campus Businesses" onSeeAll={onNavigateToBusinesses} />
+          <SectionHeader
+            icon={Store}
+            iconColor="#f59e0b"
+            iconBg="rgba(245,158,11,0.12)"
+            title="Campus Businesses"
+            onSeeAll={onNavigateToBusinesses}
+          />
           <div className="space-y-2">
             {businessesLoading ? (
-              <><BusinessCardSkeleton /><BusinessCardSkeleton /></>
+              <>
+                <BusinessCardSkeleton />
+                <BusinessCardSkeleton />
+              </>
             ) : liveBusinesses.length > 0 ? (
               liveBusinesses.map((business) => (
                 <BusinessCard
@@ -147,19 +324,26 @@ export default function DashboardPage({ onNavigateToMap, onNavigateToRooms, onNa
                 />
               ))
             ) : (
-              <div className="flex flex-col items-center justify-center py-6 text-center rounded-2xl border border-dashed border-border bg-muted/30">
-                <Store className="h-8 w-8 text-muted-foreground/40 mb-2" />
-                <p className="text-sm text-muted-foreground">No businesses listed yet</p>
-              </div>
+              <EmptySection icon={Store} text="No businesses listed yet" />
             )}
           </div>
         </section>
 
+        {/* Events */}
         <section>
-          <SectionHeader icon={Calendar} iconColor="bg-violet-100 dark:bg-violet-900/30 text-violet-600" title="Upcoming Events" onSeeAll={onNavigateToEvents} />
+          <SectionHeader
+            icon={Calendar}
+            iconColor="#8b5cf6"
+            iconBg="rgba(139,92,246,0.12)"
+            title="Upcoming Events"
+            onSeeAll={onNavigateToEvents}
+          />
           <div className="space-y-2">
             {eventsLoading ? (
-              <><EventCardSkeleton /><EventCardSkeleton /></>
+              <>
+                <EventCardSkeleton />
+                <EventCardSkeleton />
+              </>
             ) : upcomingEvents.length > 0 ? (
               upcomingEvents.map((event) => (
                 <EventCard
@@ -177,11 +361,7 @@ export default function DashboardPage({ onNavigateToMap, onNavigateToRooms, onNa
                 />
               ))
             ) : (
-              <div className="flex flex-col items-center justify-center py-6 text-center rounded-2xl border border-dashed border-border bg-muted/30">
-                <Calendar className="h-8 w-8 text-muted-foreground/40 mb-2" />
-                <p className="text-sm text-muted-foreground">No events coming up</p>
-                <p className="text-xs text-muted-foreground/60 mt-0.5">Check back or browse all events</p>
-              </div>
+              <EmptySection icon={Calendar} text="No events coming up — check back soon" />
             )}
           </div>
         </section>
