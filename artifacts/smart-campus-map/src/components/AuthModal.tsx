@@ -25,8 +25,8 @@ export function AuthModal({ open, onOpenChange }: { open: boolean; onOpenChange:
   const [mode, setMode] = useState<"login" | "signup">("login");
   const { toast } = useToast();
 
-  const loginForm = useForm<LoginData>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" }, mode: "onChange" });
-  const signupForm = useForm<SignupData>({ resolver: zodResolver(signupSchema) as any, defaultValues: { email: "", password: "", firstName: "", lastName: "", role: "user" }, mode: "onChange" });
+  const loginForm = useForm<LoginData>({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" }, mode: "onBlur" });
+  const signupForm = useForm<SignupData>({ resolver: zodResolver(signupSchema) as any, defaultValues: { email: "", password: "", firstName: "", lastName: "", role: "user" }, mode: "onBlur" });
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginData) => { const res = await apiRequest("POST", "/api/auth/login", data); return res.json(); },
@@ -52,7 +52,7 @@ export function AuthModal({ open, onOpenChange }: { open: boolean; onOpenChange:
           <Form {...loginForm}>
             <form onSubmit={loginForm.handleSubmit((data) => loginMutation.mutate(data))} className="space-y-4">
               <FormField control={loginForm.control} name="email" render={({ field }) => (
-                <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="you@cbu.ac.zm" {...field} data-testid="input-email" /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="text" inputMode="email" autoComplete="email" placeholder="you@cbu.ac.zm" {...field} data-testid="input-email" /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={loginForm.control} name="password" render={({ field }) => (
                 <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Your password" {...field} data-testid="input-password" /></FormControl><FormMessage /></FormItem>
@@ -78,7 +78,7 @@ export function AuthModal({ open, onOpenChange }: { open: boolean; onOpenChange:
                 )} />
               </div>
               <FormField control={signupForm.control} name="email" render={({ field }) => (
-                <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="email" placeholder="you@cbu.ac.zm" {...field} data-testid="input-email" /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Email</FormLabel><FormControl><Input type="text" inputMode="email" autoComplete="email" placeholder="you@cbu.ac.zm" {...field} data-testid="input-email" /></FormControl><FormMessage /></FormItem>
               )} />
               <FormField control={signupForm.control} name="password" render={({ field }) => (
                 <FormItem><FormLabel>Password</FormLabel><FormControl><Input type="password" placeholder="Min 6 characters" {...field} data-testid="input-password" /></FormControl><FormMessage /></FormItem>

@@ -38,3 +38,10 @@ externalPort = 3003
 [[ports]]
 localPort = 25257
 externalPort = 3000
+
+[userenv]
+
+[userenv.shared]
+GITHUB_PERSONAL_ACCESS_TOKEN = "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"
+RESEND_API_KEY = "re_VCecMogi_K6WocAYq1fJDtzyr48oyYfUG"
+VITE_MAPBOX_TOKEN = "pk.eyJ1IjoiY2hhYm90YTAxIiwiYSI6ImNtaG5mNXRzbzAyNXYyb3M5dHcwdDRnamcifQ.35hyzhRg6YmnQ-pinaZS6g"
