@@ -1,8 +1,7 @@
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { User, Heart, Settings, LogOut, DoorOpen, Store, Calendar, BarChart2, Bell, History, Shield, Briefcase, CalendarClock } from "lucide-react";
+import { User, Heart, Settings, LogOut, DoorOpen, Store, Calendar, Bell, History, Shield, Briefcase, CalendarClock, ChevronRight } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { RoomCard } from "@/components/RoomCard";
 import { BusinessCard } from "@/components/BusinessCard";
@@ -63,83 +62,148 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
   if (!user) {
     return (
       <div className="flex flex-col h-full items-center justify-center gap-4 p-8 text-center">
-        <User className="h-16 w-16 text-muted-foreground/30" />
-        <h2 className="text-lg font-bold">Sign in to view your profile</h2>
-        <p className="text-sm text-muted-foreground">Create an account or sign in to save favorites, track history, and more.</p>
+        <div
+          className="h-20 w-20 rounded-full flex items-center justify-center"
+          style={{ background: "rgba(16,185,129,0.1)" }}
+        >
+          <User className="h-10 w-10" style={{ color: "hsl(158 64% 35%)" }} />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold mb-1">Sign in to view your profile</h2>
+          <p className="text-sm text-muted-foreground">Create an account or sign in to save favorites, track history, and more.</p>
+        </div>
       </div>
     );
   }
 
+  const displayName = user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : "CBU Student";
+  const initials = `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}` || "CB";
+  const roleLabel = user.role.replace("_", " ");
+
+  const menuItems = [
+    ...(user.role === "admin" && onNavigateToAdmin ? [{ icon: Shield, label: "Admin Panel", onClick: onNavigateToAdmin, testId: "button-admin-panel", color: "text-primary" }] : []),
+    ...(user.role === "business_owner" && onNavigateToMyBusiness ? [{ icon: Briefcase, label: "My Business", onClick: onNavigateToMyBusiness, testId: "button-my-business", color: "text-primary" }] : []),
+    ...(user.role === "event_organizer" && onNavigateToMyEvents ? [{ icon: CalendarClock, label: "My Events", onClick: onNavigateToMyEvents, testId: "button-my-events", color: "text-primary" }] : []),
+    ...(onNavigateToHistory ? [{ icon: History, label: "Activity History", onClick: onNavigateToHistory, testId: "button-history", color: "text-primary" }] : []),
+    ...(onNavigateToSettings ? [{ icon: Settings, label: "Settings", onClick: onNavigateToSettings, testId: "button-settings", color: "text-primary" }] : []),
+  ];
+
   return (
-    <div className="flex flex-col h-full overflow-y-auto pb-20 bg-muted/30">
-      <div className="p-4 space-y-4">
-        <Card className="p-4 border-none shadow-sm bg-gradient-to-br from-primary/5 to-secondary/5">
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16 border-2 border-background shadow-sm">
-              {user.profileImageUrl && <AvatarImage src={user.profileImageUrl} alt={user.firstName || "User"} />}
-              <AvatarFallback className="bg-primary text-primary-foreground text-xl">{user.firstName?.[0]}{user.lastName?.[0]}</AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-lg font-bold truncate" data-testid="text-username">{user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : "CBU Student"}</h2>
-              <p className="text-xs text-muted-foreground truncate">{user.email}</p>
-              <Badge variant="outline" className="mt-1 text-[10px] capitalize">{user.role.replace("_", " ")}</Badge>
+    <div className="flex flex-col h-full overflow-y-auto pb-20 bg-background">
+      {/* Hero */}
+      <div
+        className="relative overflow-hidden px-4 pt-6 pb-5 flex-shrink-0"
+        style={{ background: "linear-gradient(145deg, hsl(158 64% 28%) 0%, hsl(158 64% 18%) 100%)" }}
+      >
+        {/* Decorative circles */}
+        <div className="absolute rounded-full pointer-events-none" style={{ width: 260, height: 260, top: -90, right: -80, background: "rgba(255,255,255,0.05)" }} />
+        <div className="absolute rounded-full pointer-events-none" style={{ width: 130, height: 130, bottom: -50, left: -35, background: "rgba(255,255,255,0.04)" }} />
+
+        {/* Avatar + name */}
+        <div className="relative z-10 flex items-center gap-4 mb-5">
+          <Avatar className="h-16 w-16 border-2 shadow-lg" style={{ borderColor: "rgba(255,255,255,0.3)" }}>
+            {user.profileImageUrl && <AvatarImage src={user.profileImageUrl} alt={displayName} />}
+            <AvatarFallback className="text-xl font-bold" style={{ background: "rgba(255,255,255,0.2)", color: "white" }}>
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-lg font-extrabold text-white truncate" data-testid="text-username">{displayName}</h2>
+            <p className="text-white/60 text-xs truncate mt-0.5">{user.email}</p>
+            <div
+              className="inline-flex items-center mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize"
+              style={{ background: "rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.9)" }}
+            >
+              {roleLabel}
             </div>
           </div>
-        </Card>
+        </div>
 
-        <Card className="p-3 border-none shadow-sm">
-          <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors" onClick={() => roomsRef.current?.scrollIntoView({ behavior: "smooth" })} data-testid="stat-favorite-rooms">
-              <div className="text-lg font-bold text-primary" data-testid="text-favorite-rooms-count">{safeRooms.length}</div>
-              <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Rooms</div>
+        {/* Favorites stat tiles */}
+        <div className="relative z-10 flex gap-2">
+          <button
+            className="flex-1 rounded-xl p-2.5 text-center bg-white/10 active:bg-white/15 transition-colors"
+            onClick={() => roomsRef.current?.scrollIntoView({ behavior: "smooth" })}
+            data-testid="stat-favorite-rooms"
+          >
+            <div className="h-6 w-6 rounded-lg flex items-center justify-center mb-1.5 mx-auto" style={{ background: "rgba(16,185,129,0.25)" }}>
+              <DoorOpen className="h-3.5 w-3.5" style={{ color: "#34d399" }} />
             </div>
-            <div className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors" onClick={() => businessesRef.current?.scrollIntoView({ behavior: "smooth" })} data-testid="stat-favorite-businesses">
-              <div className="text-lg font-bold text-primary" data-testid="text-favorite-businesses-count">{safeBusinesses.length}</div>
-              <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Shops</div>
-            </div>
-            <div className="cursor-pointer hover:bg-muted/50 p-1.5 rounded-lg transition-colors" onClick={() => eventsRef.current?.scrollIntoView({ behavior: "smooth" })} data-testid="stat-favorite-events">
-              <div className="text-lg font-bold text-primary" data-testid="text-favorite-events-count">{safeEvents.length}</div>
-              <div className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Events</div>
-            </div>
-          </div>
-        </Card>
-
-        <Card className="border-none shadow-sm divide-y">
-          {user.role === "admin" && onNavigateToAdmin && (
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors" onClick={onNavigateToAdmin} data-testid="button-admin-panel">
-              <Shield className="h-4 w-4 text-primary" /><span className="text-sm font-medium">Admin Panel</span>
-            </button>
-          )}
-          {user.role === "business_owner" && onNavigateToMyBusiness && (
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors" onClick={onNavigateToMyBusiness} data-testid="button-my-business">
-              <Briefcase className="h-4 w-4 text-primary" /><span className="text-sm font-medium">My Business</span>
-            </button>
-          )}
-          {user.role === "event_organizer" && onNavigateToMyEvents && (
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors" onClick={onNavigateToMyEvents} data-testid="button-my-events">
-              <CalendarClock className="h-4 w-4 text-primary" /><span className="text-sm font-medium">My Events</span>
-            </button>
-          )}
-          {onNavigateToHistory && (
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors" onClick={onNavigateToHistory} data-testid="button-history">
-              <History className="h-4 w-4 text-primary" /><span className="text-sm font-medium">Activity History</span>
-            </button>
-          )}
-          {onNavigateToSettings && (
-            <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors" onClick={onNavigateToSettings} data-testid="button-settings">
-              <Settings className="h-4 w-4 text-primary" /><span className="text-sm font-medium">Settings</span>
-            </button>
-          )}
-          <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 transition-colors text-destructive" onClick={() => logoutMutation.mutate()} data-testid="button-logout">
-            <LogOut className="h-4 w-4" /><span className="text-sm font-medium">Log Out</span>
+            <div className="text-xl font-black text-white leading-none" data-testid="text-favorite-rooms-count">{safeRooms.length}</div>
+            <div className="text-[10px] text-white/60 font-medium mt-0.5">Rooms</div>
           </button>
-        </Card>
+          <button
+            className="flex-1 rounded-xl p-2.5 text-center bg-white/10 active:bg-white/15 transition-colors"
+            onClick={() => businessesRef.current?.scrollIntoView({ behavior: "smooth" })}
+            data-testid="stat-favorite-businesses"
+          >
+            <div className="h-6 w-6 rounded-lg flex items-center justify-center mb-1.5 mx-auto" style={{ background: "rgba(245,158,11,0.25)" }}>
+              <Store className="h-3.5 w-3.5" style={{ color: "#fbbf24" }} />
+            </div>
+            <div className="text-xl font-black text-white leading-none" data-testid="text-favorite-businesses-count">{safeBusinesses.length}</div>
+            <div className="text-[10px] text-white/60 font-medium mt-0.5">Shops</div>
+          </button>
+          <button
+            className="flex-1 rounded-xl p-2.5 text-center bg-white/10 active:bg-white/15 transition-colors"
+            onClick={() => eventsRef.current?.scrollIntoView({ behavior: "smooth" })}
+            data-testid="stat-favorite-events"
+          >
+            <div className="h-6 w-6 rounded-lg flex items-center justify-center mb-1.5 mx-auto" style={{ background: "rgba(139,92,246,0.25)" }}>
+              <Calendar className="h-3.5 w-3.5" style={{ color: "#a78bfa" }} />
+            </div>
+            <div className="text-xl font-black text-white leading-none" data-testid="text-favorite-events-count">{safeEvents.length}</div>
+            <div className="text-[10px] text-white/60 font-medium mt-0.5">Events</div>
+          </button>
+        </div>
+      </div>
 
-        <div className="space-y-6">
+      <div className="px-4 pt-4 space-y-4">
+        {/* Menu */}
+        {menuItems.length > 0 && (
+          <div className="rounded-2xl bg-card border border-border overflow-hidden">
+            {menuItems.map(({ icon: Icon, label, onClick, testId, color }, idx) => (
+              <button
+                key={label}
+                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-muted/50 transition-colors ${idx > 0 ? "border-t border-border" : ""}`}
+                onClick={onClick}
+                data-testid={testId}
+              >
+                <div className="h-8 w-8 rounded-xl flex items-center justify-center bg-primary/8 flex-shrink-0">
+                  <Icon className={`h-4 w-4 ${color}`} />
+                </div>
+                <span className="text-sm font-medium flex-1">{label}</span>
+                <ChevronRight className="h-4 w-4 text-muted-foreground/40" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Sign out */}
+        <div className="rounded-2xl bg-card border border-border overflow-hidden">
+          <button
+            className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-muted/50 transition-colors text-destructive"
+            onClick={() => logoutMutation.mutate()}
+            data-testid="button-logout"
+          >
+            <div className="h-8 w-8 rounded-xl flex items-center justify-center flex-shrink-0" style={{ background: "rgba(239,68,68,0.08)" }}>
+              <LogOut className="h-4 w-4 text-destructive" />
+            </div>
+            <span className="text-sm font-medium flex-1">Log Out</span>
+          </button>
+        </div>
+
+        {/* Favourites sections */}
+        <div className="space-y-5 pb-4">
+          {/* Favourite Rooms */}
           <div ref={roomsRef} className="scroll-mt-4">
-            <div className="flex items-center justify-between mb-2 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5"><DoorOpen className="h-3.5 w-3.5 text-primary" />Favorite Rooms</h3>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeRooms.length}</span>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-xl flex items-center justify-center" style={{ background: "rgba(16,185,129,0.12)" }}>
+                  <DoorOpen className="h-4 w-4" style={{ color: "#10b981" }} />
+                </div>
+                <h3 className="text-sm font-bold">Favourite Rooms</h3>
+              </div>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeRooms.length}</span>
             </div>
             {loadingRooms ? <RoomCardSkeleton /> : favoriteRoomDetails.length > 0 ? (
               <div className="space-y-2" data-testid="list-favorite-rooms">
@@ -148,14 +212,20 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
                 ))}
               </div>
             ) : (
-              <EmptyState icon={Heart} title="No Favorites" description="Add rooms to your favorites" />
+              <EmptyState icon={Heart} title="No Favourite Rooms" description="Tap the heart on any room to save it here" />
             )}
           </div>
 
+          {/* Favourite Shops */}
           <div ref={businessesRef} className="scroll-mt-4">
-            <div className="flex items-center justify-between mb-2 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5"><Store className="h-3.5 w-3.5 text-primary" />Favorite Shops</h3>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeBusinesses.length}</span>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-xl flex items-center justify-center" style={{ background: "rgba(245,158,11,0.12)" }}>
+                  <Store className="h-4 w-4" style={{ color: "#f59e0b" }} />
+                </div>
+                <h3 className="text-sm font-bold">Favourite Shops</h3>
+              </div>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeBusinesses.length}</span>
             </div>
             {loadingBusinesses ? <BusinessCardSkeleton /> : favoriteBusinessDetails.length > 0 ? (
               <div className="space-y-2" data-testid="list-favorite-businesses">
@@ -164,14 +234,20 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
                 ))}
               </div>
             ) : (
-              <EmptyState icon={Heart} title="No Favorites" description="Add businesses to your favorites" />
+              <EmptyState icon={Heart} title="No Favourite Shops" description="Tap the heart on any business to save it here" />
             )}
           </div>
 
+          {/* Favourite Events */}
           <div ref={eventsRef} className="scroll-mt-4">
-            <div className="flex items-center justify-between mb-2 px-1">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 text-primary" />Favorite Events</h3>
-              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeEvents.length}</span>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-xl flex items-center justify-center" style={{ background: "rgba(139,92,246,0.12)" }}>
+                  <Calendar className="h-4 w-4" style={{ color: "#8b5cf6" }} />
+                </div>
+                <h3 className="text-sm font-bold">Favourite Events</h3>
+              </div>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/10 text-primary">{safeEvents.length}</span>
             </div>
             {loadingEvents ? <EventCardSkeleton /> : favoriteEventDetails.length > 0 ? (
               <div className="space-y-2" data-testid="list-favorite-events">
@@ -180,7 +256,7 @@ export default function ProfilePage({ onBack, onNavigateToAdmin, onNavigateToMyB
                 ))}
               </div>
             ) : (
-              <EmptyState icon={Heart} title="No Favorites" description="Add events to your favorites" />
+              <EmptyState icon={Heart} title="No Favourite Events" description="Tap the heart on any event to save it here" />
             )}
           </div>
         </div>

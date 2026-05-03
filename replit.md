@@ -84,9 +84,27 @@ Navigation is entirely **state-based** (no URL routing) via `App.tsx`'s `current
 
 | Variable | Description |
 |---|---|
-| `DATABASE_URL` | PostgreSQL connection string (auto-provisioned) |
+| `NEON_DATABASE_URL` | Neon PostgreSQL connection string (user-provided, stored as secret) |
 | `SESSION_SECRET` | Express session secret |
 | `VITE_MAPBOX_TOKEN` | Mapbox GL JS public token (optional but required for maps) |
+| `GITHUB_PERSONAL_ACCESS_TOKEN` | GitHub PAT for pushing to Chabota512/SmartCamousMap (stored as secret) |
+
+## GitHub Sync
+
+Repo: `https://github.com/Chabota512/SmartCamousMap`
+Token secret: `GITHUB_PERSONAL_ACCESS_TOKEN`
+
+Push command (run after each update):
+```bash
+git push "https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN}@github.com/Chabota512/SmartCamousMap.git" main:main
+```
+
+NOTE: `git fetch`, `git remote add`, and `.git/config` edits are blocked in the agent sandbox.
+Only `git push` (without force flags) is permitted. The one-time initial force push must be
+done manually from the Replit Shell tab:
+```bash
+git push --force "https://${GITHUB_PERSONAL_ACCESS_TOKEN}@github.com/Chabota512/SmartCamousMap.git" main:main
+```
 
 ## DB Schema Notes
 
